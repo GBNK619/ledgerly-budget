@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEDGERLY — Household Budget Planner</title>
+<meta name="description" content="LEDGERLY is a household budget planner: a monthly dashboard of budget versus actual, an expense tracker, a savings-goal calculator and a bill checklist.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#/dashboard">LEDGERLY</a>
+    <p class="header-meta"><span id="household-label">Our household</span> · <span id="month-label">This month</span></p>
+    <nav class="main-nav" aria-label="Sections">
+      <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="#/expenses" data-nav="expenses">Expenses</a>
+      <a href="#/savings" data-nav="savings">Savings goals</a>
+      <a href="#/bills" data-nav="bills">Bills</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="view-dashboard" class="view">
+    <h1>November at a glance</h1>
+    <p class="lede">Income against spending for the month, category by category. Anything you add or delete under Expenses moves these numbers too.</p>
+
+    <div class="summary-grid">
+      <article class="summary-card">
+        <h2>Income</h2>
+        <p class="big" id="sum-income">$0</p>
+        <p class="note">two salaries, paid monthly</p>
+      </article>
+      <article class="summary-card">
+        <h2>Spent</h2>
+        <p class="big" id="sum-spent">$0</p>
+        <p class="note" id="sum-spent-note"></p>
+      </article>
+      <article class="summary-card">
+        <h2>Left</h2>
+        <p class="big" id="sum-left">$0</p>
+        <p class="note" id="sum-left-note"></p>
+      </article>
+      <article class="summary-card">
+        <h2>Savings rate</h2>
+        <p class="big" id="sum-rate">0%</p>
+        <p class="note">share of income not spent</p>
+      </article>
+    </div>
+
+    <h2 class="section-title">Budget vs actual, by category</h2>
+    <div class="cat-grid" id="category-cards"></div>
+
+    <div class="chart-grid">
+      <article class="chart-card">
+        <h2 class="section-title">Where the money went</h2>
+        <div class="donut-wrap">
+          <div id="donut-slot"></div>
+          <ul class="legend" id="donut-legend"></ul>
+        </div>
+      </article>
+      <article class="chart-card">
+        <h2 class="section-title">Cash flow — last six months</h2>
+        <div id="cashflow-slot"></div>
+        <p class="chart-legend"><span class="dot" style="background:#4c9a6c"></span> Income
+          <span class="dot" style="background:#c65d4e"></span> Spending</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ EXPENSES ============ -->
+  <section id="view-expenses" class="view" hidden>
+    <h1>Expenses</h1>
+    <p class="lede">Every purchase this month. Add one and the dashboard updates; delete one and it is gone from every total.</p>
+
+    <form id="expense-form" class="expense-form">
+      <label>Date
+        <input type="date" id="add-date" value="2026-11-27" required>
+      </label>
+      <label>Category
+        <select id="add-category"></select>
+      </label>
+      <label class="grow">What was it?
+        <input type="text" id="add-note" placeholder="e.g. Supermarket — weekly shop" required>
+      </label>
+      <label>Amount ($)
+        <input type="number" id="add-amount" min="0.01" step="0.01" placeholder="0.00" required>
+      </label>
+      <button type="submit" class="primary-btn">Add expense</button>
+    </form>
+
+    <div class="table-tools">
+      <label>Show
+        <select id="filter-category"></select>
+      </label>
+      <p class="table-total"><span id="expense-count"></span> · total <strong id="expense-total">$0.00</strong></p>
+    </div>
+
+    <div class="table-scroll">
+      <table class="expenses">
+        <thead>
+          <tr><th>Date</th><th>Category</th><th>Note</th><th class="amt">Amount</th><th></th></tr>
+        </thead>
+        <tbody id="expense-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ SAVINGS ============ -->
+  <section id="view-savings" class="view" hidden>
+    <h1>Savings goals</h1>
+    <p class="lede">The emergency fund comes first: three months of expenses in the bank before anything fun gets funded.</p>
+
+    <article class="calc-card">
+      <h2>Emergency fund calculator</h2>
+      <p class="calc-saved">Already saved: <strong id="goal-saved">$0</strong></p>
+      <div class="slider-row">
+        <label for="goal-target">Goal target</label>
+        <input type="range" id="goal-target" min="2000" max="30000" step="250">
+        <output id="goal-target-out" for="goal-target"></output>
+      </div>
+      <div class="slider-row">
+        <label for="goal-monthly">Monthly deposit</label>
+        <input type="range" id="goal-monthly" min="50" max="1200" step="25">
+        <output id="goal-monthly-out" for="goal-monthly"></output>
+      </div>
+      <div class="bar big-bar"><div class="bar-fill" id="goal-progress-fill"></div></div>
+      <p class="goal-progress-text" id="goal-progress-text"></p>
+      <div class="calc-results">
+        <p>Still needed<br><strong id="goal-remaining">$0</strong></p>
+        <p>Time to goal<br><strong id="goal-months">0 months</strong></p>
+        <p>Fund complete<br><strong id="goal-finish">—</strong></p>
+      </div>
+    </article>
+
+    <h2 class="section-title">Other goals</h2>
+    <div class="goal-grid" id="other-goals"></div>
+  </section>
+
+  <!-- ============ BILLS ============ -->
+  <section id="view-bills" class="view" hidden>
+    <h1>Monthly bills</h1>
+    <p class="lede">The regulars. Tick a bill when it is paid and watch the amount still due come down.</p>
+
+    <div class="summary-grid bills-summary">
+      <article class="summary-card">
+        <h2>All bills</h2>
+        <p class="big" id="bills-total">$0</p>
+        <p class="note" id="bills-count"></p>
+      </article>
+      <article class="summary-card">
+        <h2>Paid so far</h2>
+        <p class="big" id="bills-paid">$0</p>
+        <p class="note">tick the boxes as bills clear</p>
+      </article>
+      <article class="summary-card">
+        <h2>Still due</h2>
+        <p class="big" id="bills-due">$0</p>
+        <p class="note">rent is the big one, on Dec 1</p>
+      </article>
+    </div>
+
+    <ul class="bill-list" id="bill-rows"></ul>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>LEDGERLY — a household budget planner. Sample figures for one fictional household; your own numbers would live in the same places.</p>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/budget.js"></script>
+<script src="js/expenses.js"></script>
+<script src="js/goals.js"></script>
+<script src="js/bills.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
