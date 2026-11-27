@@ -17,7 +17,7 @@
 // Serve the site locally with `node serve.ts`, then open
 // http://localhost:8080.
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -36,8 +36,9 @@ if (existsSync(join(here, 'screenshots'))) {
 // entry it would refuse is refused here first: at most 4 screenshots of
 // 256 KiB each, at most 993 files and directories in app/, at most 16 MiB
 // of app files.
+const dossierPath = join(out, 'dossier.json');
 writeFileSync(
-  join(out, 'dossier.json'),
+  dossierPath,
   buildDossier(out, {
     text_max_bytes: 163840,
     screenshots: { max: 4, max_bytes: 262144 },
@@ -45,3 +46,22 @@ writeFileSync(
     app_max_bytes: 16777216,
   }),
 );
+
+// Read the hand-in back and prove it is whole before reporting success:
+// the dossier must exist and parse, the site's front page must have been
+// copied, and the screenshots folder must hold the 3 or 4 shots the rules
+// ask for. Anything missing throws, so a broken hand-in never exits 0.
+const dossier = JSON.parse(readFileSync(dossierPath, 'utf8'));
+if (typeof dossier !== 'object' || dossier === null) {
+  throw new Error('dossier.json was written but does not parse as an object');
+}
+if (!existsSync(join(out, 'app', 'index.html'))) {
+  throw new Error('app/index.html is missing from the output');
+}
+const shotCount = readdirSync(join(out, 'screenshots')).filter(
+  (name) => !name.startsWith('.') && /\.(png|jpe?g)$/i.test(name),
+).length;
+if (shotCount < 3 || shotCount > 4) {
+  throw new Error(`expected 3 or 4 screenshots in the output, found ${shotCount}`);
+}
+console.log(`LEDGERLY handed in: dossier.json written, ${shotCount} screenshots, app/ copied to ${out}`);
